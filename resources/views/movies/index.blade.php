@@ -271,6 +271,7 @@
     const form = document.getElementById('search-form');
     const statusEl = document.getElementById('status');
     const resultsEl = document.getElementById('results');
+    const fallbackPoster = 'https://placehold.co/600x900/0f1a2e/8ea3cb?text=No+Poster';
 
     // Backend endpoint and client-side request controls.
     const endpoint = "{{ route('movies.search') }}";
@@ -384,11 +385,15 @@
             return;
         }
 
-        resultsEl.innerHTML = movies.map((movie) => {
+        const sortedMovies = [...movies].sort((a, b) => {
+            return Number(hasRealPoster(b)) - Number(hasRealPoster(a));
+        });
+
+        resultsEl.innerHTML = sortedMovies.map((movie) => {
             // OMDb may return "N/A" for poster; use a fallback image then.
             const poster = movie.Poster && movie.Poster !== 'N/A'
                 ? movie.Poster
-                : 'https://placehold.co/600x900/0f1a2e/8ea3cb?text=No+Poster';
+                : fallbackPoster;
 
             const title = escapeHtml(movie.Title || 'Untitled');
             const rawTitle = movie.Title || 'Untitled';
@@ -404,7 +409,7 @@
 
             return `
                 <article class="card">
-                    <img class="poster" src="${poster}" alt="${title} poster" loading="lazy">
+                    <img class="poster" src="${poster}" alt="${title} poster" loading="lazy" onerror="handlePosterError(event)">
                     <div class="content">
                         <h3 class="title">${title}</h3>
                         <div class="meta">${year} • ${type.toUpperCase()} • IMDb: ${imdb}</div>
@@ -420,10 +425,25 @@
         }).join('');
     }
 
+    // True when OMDb gives a usable poster URL.
+    function hasRealPoster(movie) {
+        return Boolean(movie?.Poster && movie.Poster !== 'N/A');
+    }
+
     // Opens YouTube search results for the movie trailer.
     function makeTrailerUrl(title, year) {
         const query = `${title} ${year} official trailer`.trim();
         return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    }
+
+    // Swaps broken poster URLs with a safe placeholder image.
+    function handlePosterError(event) {
+        const img = event.target;
+        if (img.src === fallbackPoster) {
+            return;
+        }
+        img.onerror = null;
+        img.src = fallbackPoster;
     }
 
     // Escapes dynamic text before injecting into HTML.
