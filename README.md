@@ -1,65 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CineScope
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+CineScope is a Laravel movie search web app powered by the OMDb API.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Live AJAX search (no search button needed)
+- Search by:
+  - Any keyword
+  - Exact title
+  - Actor name
+  - IMDb ID
+- Optional filters:
+  - Type (`movie`, `series`, `episode`)
+  - Year
+- Responsive UI for desktop and mobile
+- Trailer button for each result (opens YouTube trailer search)
+- Broken poster fallback image handling
+- Search history saved to MySQL (`movie_searches` table)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Laravel 12
+- PHP
+- MySQL
+- Blade + vanilla JavaScript (AJAX)
+- OMDb API
 
-## Learning Laravel
+## Project Structure (Custom Files)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- `app/Http/Controllers/MovieSearchController.php`
+- `app/Services/OmdbService.php`
+- `app/Models/MovieSearch.php`
+- `database/migrations/2026_02_18_034500_create_movie_searches_table.php`
+- `resources/views/movies/index.blade.php`
+- `routes/web.php`
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Setup
 
-## Laravel Sponsors
+1. Install dependencies:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer install
+```
 
-### Premium Partners
+2. Create env file:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+cp .env.example .env
+```
 
-## Contributing
+3. Set environment values in `.env`:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```env
+APP_NAME=CineScope
+APP_URL=http://localhost:8000
 
-## Code of Conduct
+DB_CONNECTION=
+DB_HOST=
+DB_PORT=
+DB_DATABASE=
+DB_USERNAME=
+DB_PASSWORD=
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+OMDB_BASE_URL=http://www.omdbapi.com/
+OMDB_API_KEY=YOUR_OMDB_API_KEY
+```
 
-## Security Vulnerabilities
+4. Generate app key:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan key:generate
+```
 
-## License
+5. Run migrations:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan migrate
+```
 
-## Movie Search Build
+6. Start server:
 
-- Live movie search by title, actor, IMDb ID, and keyword
-- OMDb integration with saved search history
-- Responsive UI with trailer links
+```bash
+php artisan serve
+```
+
+## API Note
+
+This app uses the OMDb API for movie data.
+
+Example API format:
+
+```text
+http://www.omdbapi.com/?i=tt3896198&apikey=YOUR_OMDB_API_KEY
+```
+
+## Search History Table
+
+Saved fields in `movie_searches`:
+
+- `query`
+- `search_by`
+- `year`
+- `type`
+- `result_count`
+- timestamps
+
+## Tests
+
+```bash
+php artisan test
+```
